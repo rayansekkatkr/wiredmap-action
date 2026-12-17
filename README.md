@@ -56,7 +56,7 @@ When no request is found, for example because the folder is wrong or the framewo
 | `path` | `.` | Folder to compare, such as one app of a monorepo. Each folder gets a comment of its own |
 | `from` | the branch that the pull request goes into | Commit, branch or tag to compare with |
 | `comment` | `changes` | `changes` comments only when something changed or has to be read. Also `always` and `never` |
-| `fail-on-protection` | `false` | `true` makes the job fail when a protection or middleware needs a check, or when nothing could be compared |
+| `fail-on-protection` | `false` | `true` makes the job fail when a protection or middleware needs a check, or when nothing could be compared. A protection whose code changed is in the report, and does not fail the job |
 | `token` | the token of the job | Writes the comment |
 | `version` | a fixed version | Version of Wiredmap to run, as published on npm |
 
@@ -98,6 +98,6 @@ The comparison runs on your runner. The only outside calls are to npm, to instal
 
 ## More
 
-[Wiredmap](https://github.com/rayansekkatkr/wiredmap) also draws an interactive map of the whole app, and compares two versions on your computer: `npx @rayansekkat/wiredmap diff`. What it can and cannot read is listed in its [current limits](https://github.com/rayansekkatkr/wiredmap#current-limits).
+[Wiredmap](https://rayansekkatkr.github.io/wiredmap/) also draws an [interactive map](https://rayansekkatkr.github.io/wiredmap/demo/) of the whole app, and compares two versions on your computer: `npx @rayansekkat/wiredmap diff`. What it can and cannot read is listed in its [current limits](https://github.com/rayansekkatkr/wiredmap#current-limits).
 
 MIT License
