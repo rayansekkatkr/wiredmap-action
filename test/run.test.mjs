@@ -30,11 +30,11 @@ const app = (guard, more = "") => `import express from "express";\nimport { requ
 const START = { "package.json": '{"dependencies":{"express":"5"}}', "guards.js": "export function requireAdmin(req, res, next) { next(); }\n", "app.js": app("requireAdmin, "), "other.js": "export const a = 1;\n" };
 
 /** A repository where `main` went on after the pull request was opened, with the trial merge that GitHub makes. */
-function pullRequest(change = { "app.js": app("") }) {
+function pullRequest(change = { "app.js": app("") }, files = START) {
   const origin = folder("origin");
   git(origin, "init", "-q", "-b", "main");
   git(origin, "config", "uploadpack.allowAnySHA1InWant", "true");
-  write(origin, START);
+  write(origin, files);
   const start = commit(origin);
   git(origin, "switch", "-qc", "feature");
   write(origin, change);
@@ -235,6 +235,17 @@ describe("a pull request", { timeout: 300_000 }, () => {
     assert.match(log, /::error::1 protection\(s\) or middleware to check/);
     const safe = pullRequest({ "other.js": "export const a = 2;\n" });
     assert.equal((await act(checkout(safe.origin, safe.merge), { event: eventOf(safe), sha: safe.merge, inputs: { "fail-on-protection": "true" } })).code, 0);
+  });
+  it("tells when a Next.js layout stops asking who is there", async () => {
+    reset();
+    const layout = (check) => `import { auth } from "@/auth";\nimport { redirect } from "next/navigation";\nexport default async function Layout({ children }) {\n  const session = await auth();\n${check}  return children;\n}\n`;
+    const files = { "package.json": '{"dependencies":{"next":"15","next-auth":"5"}}', "auth.js": 'import NextAuth from "next-auth";\nexport const { auth } = NextAuth({ providers: [] });\n', "app/account/page.js": "export default function Page() { return null; }\n", "app/account/layout.js": layout('  if (!session) redirect("/login");\n') };
+    const pull = pullRequest({ "app/account/layout.js": layout("") }, files);
+    const { code, log } = await act(checkout(pull.origin, pull.merge), { event: eventOf(pull), sha: pull.merge });
+    assert.equal(code, 0, log);
+    assert.equal(github.comments.length, 1);
+    assert.match(github.comments[0].body, /the code of 1 protection changed/);
+    assert.match(github.comments[0].body, /`app\/account\/layout\.js` \(layout\)/);
   });
   it("cannot give orders to the runner through the name of a route", async () => {
     reset();

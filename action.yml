@@ -23,7 +23,7 @@ inputs:
     default: ${{ github.token }}
   version:
     description: Version of Wiredmap to run, as published on npm.
-    default: 0.5.0
+    default: 0.5.1
 
 outputs:
   status:
