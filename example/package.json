@@ -1,0 +1,7 @@
+{
+  "name": "example-shop",
+  "private": true,
+  "description": "A small app that is only read, to try the action on this repository",
+  "type": "module",
+  "dependencies": { "express": "5", "mongoose": "8", "stripe": "17" }
+}

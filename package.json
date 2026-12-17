@@ -1,0 +1,9 @@
+{
+  "name": "wiredmap-action",
+  "private": true,
+  "type": "module",
+  "description": "GitHub Action that reports what a pull request changes in the architecture of an app",
+  "license": "MIT",
+  "scripts": { "test": "node --test" },
+  "engines": { "node": ">=24" }
+}

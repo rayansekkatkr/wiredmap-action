@@ -1,0 +1,46 @@
+name: Wiredmap
+description: Shows on each pull request which routes, protections, database tables and services it changes, with the lines that prove it.
+author: rayansekkatkr
+branding:
+  icon: git-pull-request
+  color: purple
+
+inputs:
+  path:
+    description: Folder to compare, such as one app of a monorepo. The whole repository by default.
+    default: "."
+  from:
+    description: Commit, branch or tag to compare with, as it is. By default, the branch that the pull request goes into, or what was there before a push.
+    default: ""
+  comment:
+    description: When to comment on the pull request. "changes" (only when something changed or has to be read), "always" or "never". The job summary is always written.
+    default: changes
+  fail-on-protection:
+    description: Set to "true" to make the job fail when a protection or middleware needs a check, for example because it is no longer found around a request, or when no request could be compared at all.
+    default: "false"
+  token:
+    description: Token used to write the comment. It needs the "pull-requests" write permission.
+    default: ${{ github.token }}
+  version:
+    description: Version of Wiredmap to run, as published on npm.
+    default: 0.5.0
+
+outputs:
+  status:
+    description: '"changes", "to-read" when only the code of handlers or functions changed, "no-changes", or "inconclusive" when no request was found.'
+  has-changes:
+    description: '"true" when something changed in requests, protections, data or services.'
+  protections-to-check:
+    description: Number of protections and middleware to check.
+  requests-to-check:
+    description: Number of new requests that reach data or a service with no protection recognised.
+  code-to-read:
+    description: Number of handlers and functions whose code changed in a way that is not compared.
+  report:
+    description: Path of the report in Markdown.
+  json:
+    description: Path of the whole result in JSON.
+
+runs:
+  using: node24
+  main: index.mjs
